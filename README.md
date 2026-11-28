@@ -84,45 +84,59 @@ uv sync
 
 ---
 
-## 🧩 Configuración automática en Visual Studio Code
+## 🧩 Visual Studio Code: Ejecución desde la GUI y Tasks
 
-El repositorio incluye la carpeta `.vscode/` preconfigurada para que **cualquier miembro del equipo que clone el repositorio tenga todo listo de inmediato**:
+El repositorio incluye la carpeta `.vscode/` preconfigurada para que **todo funcione visualmente desde la interfaz gráfica sin configurar nada adicional**:
 
-### 1. Extensiones del proyecto
+### 1. Ejecución directa desde la GUI (Out of the box)
+- **Botón "Play" (▶) en cualquier archivo:** En la esquina superior derecha de cualquier script `.py`, haz clic en el botón de reproducción ▶ (*Run Python File*). Al tener configurado `python.defaultInterpreterPath`, VS Code ejecutará automáticamente el script usando el Python del entorno `.venv` de `uv`.
+- **Explorador de pruebas (Test Explorer):** En la barra lateral izquierda, haz clic en el icono del **matraz de laboratorio** (**Testing**). Detectará automáticamente todas las pruebas de `pytest`. Puedes ejecutar o depurar cada test individualmente con los botones de Play o Debug junto al nombre del test.
+- **Depurador visual (F5):** Abre cualquier script, pon un punto de interrupción (clic al lado del número de línea para marcar un punto rojo) y presiona **`F5`** (o ve al panel lateral de *Run and Debug*). Podrás avanzar paso a paso (`F10`/`F11`) e inspeccionar variables.
 
-Al abrir la carpeta en VS Code, el editor te recomendará instalar las extensiones del proyecto (o puedes verlas en la pestaña de Extensiones buscando `@recommended`):
+### 2. Tareas de VS Code (`.vscode/tasks.json`)
+También se configuraron tareas integradas en VS Code para quienes prefieran atajos de teclado:
+- Presiona **`Ctrl + Shift + P`** $\rightarrow$ **`Tasks: Run Task`** (o presiona **`Ctrl + Shift + B`** para la tarea de compilación/verificación).
+- Tareas disponibles:
+  - `Python: Run current file`
+  - `Pytest: Run all tests`
+  - `Typecheck: Basedpyright`
+  - `Ruff: Check and Fix`
+  - `Ruff: Format code`
+  - `uv: Sync dependencies`
 
-- **Basedpyright** (`detachhead.basedpyright`): Type checking estático avanzado, autocompletado y análisis semántico (reemplaza a Pylance).
-- **Ruff** (`charliermarsh.ruff`): Linter de código ultrarrápido y formateador al guardar (PEP 8, orden de imports).
-- **Python Debugger** (`ms-python.debugpy`): Depurador oficial para puntos de interrupción.
-- **Python** (`ms-python.python`): Soporte base para Python en el editor.
-
-### 2. Detección automática del entorno e intérprete
-
-`.vscode/settings.json` viene preconfigurado con:
-- Intérprete predeterminado apuntando a `${workspaceFolder}/.venv/Scripts/python.exe`.
-- `python.languageServer` configurado en `"None"` para ceder el control total a **Basedpyright** sin conflictos con Pylance.
-- Resolución de rutas de `src/` en Basedpyright para evitar falsos errores de importación de `simcampo`.
-- Formateo automático de código y ordenamiento de imports al guardar con **Ruff**.
-- Descubrimiento de pruebas de **pytest** en el panel de pruebas.
-
-Si necesitas seleccionar el intérprete manualmente:
-1. `Ctrl + Shift + P` $\rightarrow$ **`Python: Select Interpreter`**.
-2. Selecciona la opción que apunta a `.\.venv\Scripts\python.exe` (`('.venv': uv)`).
-
-### 3. Debugger listo para usar
-
-El archivo `.vscode/launch.json` incluye dos perfiles de depuración:
-- **Python: Archivo actual**: Abre cualquier script (por ejemplo en `scripts/` o `src/`), coloca un breakpoint en el margen izquierdo y presiona **`F5`**.
-- **Python: Pytest (Depurar pruebas)**: Permite depurar la suite de pruebas paso a paso con inspección de variables.
-
-### 4. Explorador de pruebas visual (Test Explorer)
-
-Haz clic en el icono del **matraz de laboratorio** en la barra lateral izquierda de VS Code para correr o depurar individualmente cada test de `pytest` con un clic.
+### 3. Extensiones recomendadas
+Al abrir el proyecto, VS Code sugerirá instalar:
+- **Basedpyright** (`detachhead.basedpyright`)
+- **Ruff** (`charliermarsh.ruff`)
+- **Python Debugger** (`ms-python.debugpy`)
+- **Python** (`ms-python.python`)
 
 ---
 
-## ⚡ Comandos frecuentes desde la terminal
+## ⚡ Zed Editor: Tareas y Ejecución (`.zed/tasks.json`)
+
+El repositorio incluye soporte nativo y tareas para **Zed Editor**:
+
+### 1. Ejecutar tareas en Zed
+Presiona **`Ctrl + Alt + T`** (o abre la paleta de comandos con `Ctrl + Shift + P` y escribe **`task: spawn`**):
+Aparecerá el menú de tareas configuradas en `.zed/tasks.json`:
+
+- **`Python: Run current file`**: Ejecuta el archivo actualmente abierto en el editor usando `uv run python $ZED_FILE`.
+- **`Pytest: Run all tests`**: Corre la suite de pruebas unitarias (`uv run pytest`).
+- **`Typecheck: Basedpyright`**: Corre la verificación de tipos con Basedpyright.
+- **`Ruff: Check and Fix`**: Revisa y corrige automáticamente errores de estilo con Ruff.
+- **`Ruff: Format code`**: Formatea el código del proyecto.
+- **`uv: Sync dependencies`**: Sincroniza el entorno `.venv`.
+- **`AstroloG: Run demo script`**: Ejecuta directamente el script de demostración `scripts/prueba_astro.py`.
+
+### 2. Detección automática de dependencias en Zed
+Gracias a los archivos `.zed/settings.json` y `pyrightconfig.json`:
+- Basedpyright detecta automáticamente las dependencias instaladas en `.venv`.
+- Si necesitas verificar el intérprete, en la barra inferior derecha de Zed haz clic sobre la versión de Python y selecciona el binario de `.venv` (`.venv/Scripts/python.exe`).
+
+---
+
+## 💻 Comandos frecuentes desde la terminal
 
 Puedes ejecutar comandos directamente dentro del entorno sin activarlo manualmente gracias a `uv run`:
 
@@ -138,7 +152,7 @@ uv run basedpyright
 
 ### Ejecutar linter y formateo con Ruff:
 ```powershell
-uv run ruff check          # Inspeccionar errores
+uv run ruff check --fix    # Inspeccionar y corregir errores
 uv run ruff format         # Formatear archivos
 ```
 

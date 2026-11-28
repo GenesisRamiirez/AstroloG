@@ -1,0 +1,58 @@
+[
+  {
+    "label": "Python: Run current file",
+    "command": "uv",
+    "args": ["run", "python", "$ZED_FILE"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Pytest: Run all tests",
+    "command": "uv",
+    "args": ["run", "pytest"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Typecheck: Basedpyright",
+    "command": "uv",
+    "args": ["run", "basedpyright"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Ruff: Check and Fix",
+    "command": "uv",
+    "args": ["run", "ruff", "check", "--fix"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Ruff: Format code",
+    "command": "uv",
+    "args": ["run", "ruff", "format"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "uv: Sync dependencies",
+    "command": "uv",
+    "args": ["sync"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "AstroloG: Run demo script",
+    "command": "uv",
+    "args": ["run", "python", "scripts/prueba_astro.py"],
+    "reveal": "always",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false
+  }
+]
