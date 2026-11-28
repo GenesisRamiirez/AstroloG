@@ -35,6 +35,17 @@ where = ["src"]
 include = ["src"]
 extraPaths = ["src"]
 typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = false
+
+[tool.pyright]
+include = ["src"]
+extraPaths = ["src"]
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportMissingTypeStubs = false
 
 [tool.ruff]
 line-length = 100
