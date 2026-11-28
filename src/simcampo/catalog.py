@@ -1,4 +1,5 @@
 import warnings
+from math import isfinite
 
 import astropy.units as u
 import numpy as np
@@ -17,6 +18,21 @@ def _numero_valido(valor):
         return bool(np.isfinite(float(valor)))
     except (TypeError, ValueError, OverflowError):
         return False
+
+
+def cumple_clasificacion(pstar: float, pbin: float, pwd: float) -> bool:
+
+    probabilidades = (pstar, pbin, pwd)
+
+    # Rechazar valores no finitos como NaN
+    if not all(isfinite(p) for p in probabilidades):
+        return False
+
+    # Calcular la probabilidad total
+    probabilidad_total = sum(probabilidades)
+
+    # Aplicar nuestro umbral estelar
+    return probabilidad_total > 0.5
 
 
 def consultar_estrellas(
@@ -100,7 +116,9 @@ def consultar_estrellas(
         if not all(_numero_valido(v) for v in valores):
             continue
 
-        probabilidades[int(fila["Source"])] = sum(float(v) for v in valores)
+        probabilidades[int(fila["Source"])] = cumple_clasificacion(
+            float(valores[0]), float(valores[1]), float(valores[2])
+        )
 
     indices = []
 
