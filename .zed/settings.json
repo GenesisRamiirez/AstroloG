@@ -1,0 +1,32 @@
+{
+  "languages": {
+    "Python": {
+      "language_servers": [
+        "basedpyright",
+        "ruff",
+        "!pyright"
+      ],
+      "code_actions_on_format": {
+        "source.organizeImports.ruff": true
+      }
+    }
+  },
+  "lsp": {
+    "basedpyright": {
+      "settings": {
+        "basedpyright": {
+          "analysis": {
+            "typeCheckingMode": "standard",
+            "autoSearchPaths": true,
+            "useLibraryCodeForTypes": true,
+            "extraPaths": ["src"]
+          }
+        },
+        "python": {
+          "venvPath": ".",
+          "venv": ".venv"
+        }
+      }
+    }
+  }
+}
