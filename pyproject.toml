@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simcampo"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["astropy", "numpy", "pydantic>=2"]
+
+[project.optional-dependencies]
+dev = ["pytest", "skyfield"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
