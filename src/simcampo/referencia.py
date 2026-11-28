@@ -1,7 +1,7 @@
 from skyfield.api import Loader, Star, wgs84
 
 _load = Loader("data/skyfield")
-_EPH = _load("de421.bsp")           # descarga ~17 MB la primera vez
+_EPH = _load("de421.bsp")  # descarga ~17 MB la primera vez
 _TS = _load.timescale()
 
 SITIOS = [(8.79, -70.87, 3600), (-30.24, -70.74, 2200), (-17.8, 178.0, 10)]

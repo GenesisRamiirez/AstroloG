@@ -1,15 +1,15 @@
 from dataclasses import dataclass
 
 import astropy.units as u
-from astropy.coordinates import AltAz, EarthLocation, SkyCoord, TETE, get_sun
+from astropy.coordinates import TETE, AltAz, EarthLocation, SkyCoord, get_sun
 from astropy.time import Time
 
 
 @dataclass(frozen=True)
 class Posicion:
-    alt_deg: float      # altitud sobre el horizonte, en grados
-    az_deg: float       # azimut (0 = Norte, 90 = Este), en grados
-    ha_h: float         # ángulo horario en horas, rango [-12, +12)
+    alt_deg: float  # altitud sobre el horizonte, en grados
+    az_deg: float  # azimut (0 = Norte, 90 = Este), en grados
+    ha_h: float  # ángulo horario en horas, rango [-12, +12)
 
 
 def sitio(obs) -> EarthLocation:

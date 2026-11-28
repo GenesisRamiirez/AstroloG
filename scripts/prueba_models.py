@@ -1,4 +1,4 @@
-from simcampo.models import Observador, Limites, objetivo_desde_texto
+from simcampo.models import Limites, Observador, objetivo_desde_texto
 
 print(Observador(lat=8.79, lon=-70.87, altura_m=3600))
 print(Limites())
