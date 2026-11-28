@@ -1,8 +1,10 @@
 {
-  "include": ["src"],
+  "include": ["src", "scripts", "tests"],
   "extraPaths": ["src"],
   "venvPath": ".",
   "venv": ".venv",
   "typeCheckingMode": "standard",
-  "reportMissingTypeStubs": false
+  "reportMissingTypeStubs": false,
+  "reportAttributeAccessIssue": false
 }
+

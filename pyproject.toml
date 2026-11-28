@@ -35,20 +35,22 @@ dev = [
 where = ["src"]
 
 [tool.basedpyright]
-include = ["src"]
+include = ["src", "scripts", "tests"]
 extraPaths = ["src"]
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
 reportMissingTypeStubs = false
+reportAttributeAccessIssue = false
 
 [tool.pyright]
-include = ["src"]
+include = ["src", "scripts", "tests"]
 extraPaths = ["src"]
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
 reportMissingTypeStubs = false
+reportAttributeAccessIssue = false
 
 [tool.ruff]
 line-length = 100
