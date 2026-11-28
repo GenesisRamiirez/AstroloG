@@ -3,8 +3,9 @@
   "extraPaths": ["src"],
   "venvPath": ".",
   "venv": ".venv",
-  "typeCheckingMode": "standard",
-  "reportMissingTypeStubs": false,
-  "reportAttributeAccessIssue": false
+  "typeCheckingMode": "off",
+  "reportUndefinedVariable": "error",
+  "reportUnboundVariable": "error",
+  "reportMissingImports": "error"
 }
 

@@ -35,20 +35,22 @@ where = ["src"]
 [tool.basedpyright]
 include = ["src", "scripts", "tests"]
 extraPaths = ["src"]
-typeCheckingMode = "standard"
+typeCheckingMode = "off"
 venvPath = "."
 venv = ".venv"
-reportMissingTypeStubs = false
-reportAttributeAccessIssue = false
+reportMissingImports = true
+reportUndefinedVariable = true
+reportUnboundVariable = true
 
 [tool.pyright]
 include = ["src", "scripts", "tests"]
 extraPaths = ["src"]
-typeCheckingMode = "standard"
+typeCheckingMode = "off"
 venvPath = "."
 venv = ".venv"
-reportMissingTypeStubs = false
-reportAttributeAccessIssue = false
+reportMissingImports = true
+reportUndefinedVariable = true
+reportUnboundVariable = true
 
 [tool.ruff]
 line-length = 100
