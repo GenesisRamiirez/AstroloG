@@ -3,6 +3,10 @@
   "python.languageServer": "None",
   "basedpyright.analysis.extraPaths": ["${workspaceFolder}/src"],
   "basedpyright.analysis.typeCheckingMode": "standard",
+  "basedpyright.analysis.diagnosticSeverityOverrides": {
+    "reportMissingTypeStubs": "none",
+    "reportAttributeAccessIssue": "none"
+  },
   "python.testing.pytestEnabled": true,
   "python.testing.pytestArgs": ["tests"],
   "[python]": {

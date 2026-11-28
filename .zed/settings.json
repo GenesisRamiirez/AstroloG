@@ -19,7 +19,11 @@
             "typeCheckingMode": "standard",
             "autoSearchPaths": true,
             "useLibraryCodeForTypes": true,
-            "extraPaths": ["src"]
+            "extraPaths": ["src"],
+            "diagnosticSeverityOverrides": {
+              "reportMissingTypeStubs": "none",
+              "reportAttributeAccessIssue": "none"
+            }
           }
         },
         "python": {
