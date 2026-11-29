@@ -14,6 +14,7 @@ from ui.components import (
 from ui.landing import render_portada
 from ui.sidebar import render_sidebar
 from ui.styles import aplicar_estilos
+from ui.wwt import render_campo_wwt
 
 st.set_page_config(page_title="Simulador de campos estelares", layout="wide")
 aplicar_estilos()
@@ -56,18 +57,7 @@ def obtener_estrellas_df(
     if "Gmag" in df.columns:
         df = df[df["Gmag"] <= mag_limite].copy()
 
-    # nombres de columnas de catalog.py a lo que pide plots.py
-    df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
-    df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
-
-    if "Gmag" in df.columns:
-        df["mag"] = df["Gmag"]
-        df["gmag"] = df["Gmag"]
-    if "BP-RP" in df.columns:
-        df["bp_rp"] = df["BP-RP"]
-    if "Source" in df.columns:
-        df["source_id"] = df["Source"].astype(str)
-    #  nombres de columnas de VizieR (catalog.py) a los de Gaia TAP (plots.py)
+    # Nombres de columnas de VizieR (catalog.py) a los de Gaia TAP (plots.py)
     df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
     df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
 
@@ -89,14 +79,14 @@ def correr_todo(entradas: dict):
     """Conecta engine.py + catalog.py y prepara los datos para la UI."""
     pos_previa = st.session_state.get("posicion_telescopio", (0.0, 90.0))
 
-    #Cálculos astronómicos, límites y trayectoria (engine.py)
+    # Cálculos astronómicos, límites y trayectoria (engine.py)
     res = simular_backend(entradas=entradas, posicion_actual=pos_previa)
     res["estado_cielo"] = _clasificar_cielo(res["sol_altitud_deg"])
 
     if not res["bloqueado"]:
         st.session_state.posicion_telescopio = (res["azimut_deg"], res["altitud_deg"])
 
-    #  Consulta al catálogo Gaia DR3 (catalog.py)
+    # Consulta al catálogo Gaia DR3 (catalog.py)
     try:
         df_estrellas = obtener_estrellas_df(
             ra_deg=res["ra_deg"],
@@ -115,13 +105,16 @@ def correr_todo(entradas: dict):
     st.session_state.df_estrellas = df_estrellas
     st.session_state.fuente_datos = fuente
     st.session_state.sitio_actual = entradas["sitio"]
+    st.session_state.entradas_actuales = entradas.copy()
 
 
 calcular, entradas = render_sidebar()
 
-if calcular or "resultado" not in st.session_state:
+if calcular or "resultado" not in st.session_state or "entradas_actuales" not in st.session_state:
     try:
         correr_todo(entradas)
+        if calcular:
+            st.session_state.wwt_consultar_gaia = True
     except ValueError as e:
         st.error(f"Revisa las coordenadas o parámetros ingresados: {e}")
         st.stop()
@@ -144,4 +137,11 @@ with col_campo:
         dec_centro_deg=res["dec_deg"],
         nombre_objetivo=res["nombre_objeto"],
         fuente_datos=st.session_state.fuente_datos,
+    )
+
+# --- VISOR REAL DEL CIELO (Aladin Lite / WWT de Asdrúbal) ---
+with st.container(border=True):
+    render_campo_wwt(
+        st.session_state.entradas_actuales,
+        consultar_gaia=st.session_state.get("wwt_consultar_gaia", False),
     )
