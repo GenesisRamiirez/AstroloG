@@ -120,12 +120,12 @@ def consultar_estrellas(
             float(valores[0]), float(valores[1]), float(valores[2])
         )
 
-    indices = []
+        indices = []
 
     for i, fila in enumerate(estrellas):
         source = int(fila["Source"])
 
-        if probabilidades.get(source, 0.0) <= 0.5:
+        if not probabilidades.get(source, False):
             continue
 
         campos = (
