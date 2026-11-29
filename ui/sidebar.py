@@ -3,7 +3,7 @@ from datetime import datetime, date, time, timedelta
 
 SITIOS = {
     "Llano del Hato (Mérida)": (8.79, -70.87, 3600),
-    "Personalizado": (0.0, 0.0, 0),
+    "Mi ubicación": (0.0, 0.0, 0),
 }
 
 ZONAS_HORARIAS = {
@@ -22,6 +22,15 @@ def render_sidebar():
         st.caption("UBICACIÓN DEL TELESCOPIO")
         sitio = st.selectbox("Sitio de ejemplo", list(SITIOS.keys()))
         lat_def, lon_def, alt_def = SITIOS[sitio]
+
+        if sitio == "Mi ubicación":
+            nombre_sitio = st.text_input(
+                "Nombre de tu ubicación",
+                value="",
+                placeholder="Ej: Observatorio Paranal, Mérida...",
+            ).strip() or "Mi ubicación"
+        else:
+            nombre_sitio = sitio
 
         c_lat, c_lon = st.columns(2)
         lat = c_lat.number_input("Latitud (°, Norte +)", -90.0, 90.0, value=lat_def, format="%.2f")
@@ -55,7 +64,7 @@ def render_sidebar():
         calcular = st.button("Calcular", type="primary", use_container_width=True)
 
     entradas = {
-        "sitio": sitio,
+        "sitio": nombre_sitio,
         "lat": lat,
         "lon": lon,
         "altura": altura,

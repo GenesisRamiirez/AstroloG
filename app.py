@@ -56,7 +56,7 @@ def obtener_estrellas_df(
     if "Gmag" in df.columns:
         df = df[df["Gmag"] <= mag_limite].copy()
 
-    # CORRECCIÓN 1: Traducimos los nombres de columnas de catalog.py a lo que pide plots.py
+    # nombres de columnas de catalog.py a lo que pide plots.py
     df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
     df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
 
@@ -67,7 +67,7 @@ def obtener_estrellas_df(
         df["bp_rp"] = df["BP-RP"]
     if "Source" in df.columns:
         df["source_id"] = df["Source"].astype(str)
-    # Traducimos los nombres de columnas de VizieR (catalog.py) a los de Gaia TAP (plots.py)
+    #  nombres de columnas de VizieR (catalog.py) a los de Gaia TAP (plots.py)
     df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
     df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
 
@@ -81,7 +81,7 @@ def obtener_estrellas_df(
         df["source_id"] = df["Source"].astype(str)
     if "Plx" in df.columns:
         df["parallax"] = df["Plx"]
-        
+
     return df
 
 
@@ -89,19 +89,19 @@ def correr_todo(entradas: dict):
     """Conecta engine.py + catalog.py y prepara los datos para la UI."""
     pos_previa = st.session_state.get("posicion_telescopio", (0.0, 90.0))
 
-    # 1. Cálculos astronómicos, límites y trayectoria (engine.py)
+    #Cálculos astronómicos, límites y trayectoria (engine.py)
     res = simular_backend(entradas=entradas, posicion_actual=pos_previa)
     res["estado_cielo"] = _clasificar_cielo(res["sol_altitud_deg"])
 
     if not res["bloqueado"]:
         st.session_state.posicion_telescopio = (res["azimut_deg"], res["altitud_deg"])
 
-    # 2. Consulta al catálogo Gaia DR3 (catalog.py)
+    #  Consulta al catálogo Gaia DR3 (catalog.py)
     try:
         df_estrellas = obtener_estrellas_df(
             ra_deg=res["ra_deg"],
             dec_deg=res["dec_deg"],
-            radio_arcmin=entradas["radio_campo"] * 60.0,  # CORRECCIÓN 2: grados -> minutos de arco
+            radio_arcmin=entradas["radio_campo"] * 60.0,
             dt_utc_iso=entradas["dt_utc"].isoformat(),
             mag_limite=entradas["mag_limite"],
         )
