@@ -36,13 +36,9 @@ def obtener_fuentes(ra, dec, radio_arcmin, fecha_texto):
 with st.form("configuracion_wwt"):
     col1, col2, col3 = st.columns(3)
     with col1:
-        ra = st.number_input(
-            "RA (grados)", min_value=0.0, max_value=359.9999, value=201.3064, format="%.4f"
-        )
+        ra = st.number_input("RA (grados)", min_value=0.0, max_value=359.9999, value=201.3064, format="%.4f")
     with col2:
-        dec = st.number_input(
-            "Dec (grados)", min_value=-90.0, max_value=90.0, value=54.9879, format="%.4f"
-        )
+        dec = st.number_input("Dec (grados)", min_value=-90.0, max_value=90.0, value=54.9879, format="%.4f")
     with col3:
         radio = st.number_input("Radio de Gaia (arcmin)", min_value=1.0, max_value=15.0, value=5.0)
     fecha_texto = st.text_input("Fecha UTC", value="2026-11-28T21:00:00")
@@ -216,6 +212,4 @@ if (!origenAstroloG || origenAstroloG === "null") {
         html = html.replace("__FOV__", json.dumps(fov))
         html = html.replace("__FONDO__", json.dumps(fondo))
         components.html(html, height=630, scrolling=False)
-        st.caption(
-            "Círculos turquesas: fuentes Gaia DR3 filtradas y propagadas a la fecha seleccionada."
-        )
+        st.caption("Círculos turquesas: fuentes Gaia DR3 filtradas y propagadas a la fecha seleccionada.")
