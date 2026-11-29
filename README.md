@@ -21,6 +21,8 @@ En un observatorio de investigación (como el Observatorio Astronómico Nacional
 
 **AstroloG** ofrece un entorno interactivo de simulación topocéntrica donde estudiantes, tesistas y operadores pueden planificar una observación, validar enclavamientos de seguridad y reconocer el campo estelar real antes de tocar hardware real.
 
+**Disclaimer** Todos los cálculos y limitaciones estan pensados en condiciones perfectas de cada variable.
+
 👉 **[Probar el simulador en vivo](https://astrologsim.streamlit.app/)**
 ** Presentación en Youtube: https://youtu.be/TLHPWrl45zQ**
 
