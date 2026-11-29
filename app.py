@@ -67,7 +67,21 @@ def obtener_estrellas_df(
         df["bp_rp"] = df["BP-RP"]
     if "Source" in df.columns:
         df["source_id"] = df["Source"].astype(str)
+    # Traducimos los nombres de columnas de VizieR (catalog.py) a los de Gaia TAP (plots.py)
+    df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
+    df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
 
+    if "Gmag" in df.columns:
+        df["phot_g_mean_mag"] = df["Gmag"]
+        df["mag"] = df["Gmag"]
+        df["gmag"] = df["Gmag"]
+    if "BP-RP" in df.columns:
+        df["bp_rp"] = df["BP-RP"]
+    if "Source" in df.columns:
+        df["source_id"] = df["Source"].astype(str)
+    if "Plx" in df.columns:
+        df["parallax"] = df["Plx"]
+        
     return df
 
 
