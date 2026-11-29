@@ -1,203 +1,120 @@
-# AstroloG
+# [AstroloG - Simulador Abierto de Campos Estelares](https://astrologsim.streamlit.app/)
 
-Simulador web de planificación de observaciones astronómicas para el CIDATA.
+[![Demo en vivo](https://img.shields.io/badge/Demo-Streamlit_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://astrologsim.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Astropy](https://img.shields.io/badge/Astropy-Powered-orange?style=for-the-badge)](https://www.astropy.org/)
 
----
+> **Antes de mover toneladas de óptica, simula la maniobra.**  
+> Desarrollado en el marco del **Reto 11 (CoAfina · Universidad de Los Andes · CIDATA)**.
 
-## 🚀 ¿Qué es `uv`?
-
-[`uv`](https://docs.astral.sh/uv/) es un gestor de paquetes y proyectos de Python de nueva generación desarrollado en **Rust** por [Astral](https://astral.sh/) (los creadores de Ruff).
-
-### ¿Por qué usar `uv`?
-- **Extremadamente rápido:** Es entre 10 y 100 veces más rápido que `pip`, `pip-tools` y `poetry`.
-- **Todo en uno:** Reemplaza y unifica `pip`, `virtualenv`, `pip-tools`, `poetry` y `pyenv` en una sola herramienta.
-- **Gestión automática de Python:** Si no tienes instalada la versión de Python que requiere el proyecto (ej. Python 3.11+), `uv` la descarga e instala de forma transparente sin configuraciones manuales.
-- **Bloqueo determinista (`uv.lock`):** Garantiza que todos los desarrolladores del equipo tengan exactamente las mismas versiones de librerías instaladas en cualquier sistema operativo.
+![Vista general de AstroloG](docs/assets/hero_preview.png)
 
 ---
 
-## 💻 Instalación de `uv` en Windows
+## El problema detrás del simulador
 
-Puedes instalar `uv` en Windows utilizando cualquiera de los siguientes métodos:
+En un observatorio de investigación (como el Observatorio Astronómico Nacional de Llano del Hato, a 3.600 m s. n. m. en Mérida) apuntar un telescopio no consiste solo en ingresar una ascensión recta y una declinación. Cada movimiento involucra límites físicos y operativos estrictos:
 
-### Método 1: PowerShell (Recomendado oficial)
+1. **Colisión y obstrucción:** Apuntar demasiado cerca del horizonte compromete la estructura de la cúpula, el relieve local y la calidad atmosférica (masa de aire).
+2. **Límites de montura:** Superar un ángulo horario de ±4h respecto al meridiano puede forzar los topes mecánicos o exigir un cambio de lado de pilar (*meridian flip*).
+3. **Condiciones del cielo:** Iniciar exposiciones fuera de la noche astronómica (cuando el Sol aún no ha descendido por debajo de -18°) arruina el contraste fotométrico y expone sensores sensibles.
 
-Abre **PowerShell** (no requiere permisos de administrador) y ejecuta:
+**AstroloG** ofrece un entorno interactivo de simulación topocéntrica donde estudiantes, tesistas y operadores pueden planificar una observación, validar enclavamientos de seguridad y reconocer el campo estelar real antes de tocar hardware real.
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+👉 **[Probar el simulador en vivo](https://astrologsim.streamlit.app/)**
+
+---
+
+## Flujo de trabajo y capacidades
+
+### 1. Cálculo posicional topocéntrico
+Convierte coordenadas celestes ecuatoriales (`ICRS / J2000`, RA/Dec) a coordenadas locales horizontales (`Alt/Az`) y ángulo horario aparente (`TETE`), considerando la latitud, longitud, altitud sobre el nivel del mar y marca temporal UTC del observatorio.
+
+### 2. Cinemática de giro y recorrido nocturno
+Calcula el perfil de movimiento angular por el camino más corto en azimut (evitando vueltas innecesarias al cruzar el norte 0° / 360°) y compensa la rotación terrestre durante el tiempo que tarda el telescopio en llegar al blanco. Superpone la curva nocturna del objeto en un **domo celeste polar** con zona de exclusión configurable.
+
+### 3. Enclavamientos de seguridad con alertas visuales y sonoras
+Evalúa cada apuntamiento antes de autorizar el desplazamiento:
+- **Horizonte mínimo (`PELIGRO` / Bloqueo):** Impide maniobras por debajo del umbral operativo configurable (por defecto 20°) o bajo el horizonte matemático.
+- **Ángulo horario (`PELIGRO` / Bloqueo):** Bloquea apuntamientos con |H| > 4.0h para proteger la montura.
+- **Crepúsculo / Luz solar (`ADVERTENCIA`):** Advierte cuando la altitud del Sol supera -18° (ausencia de noche astronómica completa).
+
+![Alertas de seguridad y trayectoria en el domo](docs/assets/alerta_seguridad.png)
+
+### 4. Inspección de campo estelar (Ocular / CCD)
+Consulta catálogos abiertos (**Gaia DR3** vía CDS VizieR, con caché y respaldo local automático para operación offline) y proyecta el campo de visión (`FOV`) centrado en el objetivo. Incluye un selector para alternar entre:
+- **Vista esquemática:** Carta limpia de identificación astrométrica.
+- **Vista realista:** Escala de brillo proporcional al flujo relativo y coloración estelar derivada del índice fotométrico `BP - RP`.
+
+![Comparación del campo estelar](docs/assets/campo_comparacion.png)
+
+---
+
+## Arquitectura modular
+
 ```
-
-> **Nota:** Después de instalarlo, reinicia la terminal de PowerShell o VS Code para que se actualice la variable de entorno `PATH`.
-
-### Método 2: Con administradores de paquetes de Windows
-
-Si utilizas algún gestor de paquetes, puedes instalarlo con un solo comando:
-
-- **Windows Package Manager (winget):**
-  ```powershell
-  winget install --id=astral-sh.uv -e
-  ```
-
-- **Scoop:**
-  ```powershell
-  scoop install uv
-  ```
-
-- **Chocolatey:**
-  ```powershell
-  choco install uv
-  ```
-
-### Método 3: Con `pip` (si ya tienes Python instalado)
-
-```powershell
-pip install uv
-```
-
-### Verificar la instalación
-
-Para comprobar que `uv` se instaló correctamente:
-
-```powershell
-uv --version
+AstroloG/
+├── app.py                      # Punto de entrada de la aplicación Streamlit
+├── src/simcampo/
+│   ├── models.py               # Modelos de datos validados con Pydantic y SkyCoord
+│   ├── astro.py                # Transformaciones astronómicas y cálculo de efemérides
+│   ├── safety.py               # Reglas de seguridad operativa y estados de alarma
+│   ├── trajectory.py           # Cinemática, camino más corto y curvas nocturnas
+│   ├── catalog.py              # Extracción y filtrado de fuentes fotométricas/astrométricas
+│   ├── plots.py                # Visualizaciones interactivas en Plotly (Domo y FOV)
+│   ├── engine.py               # Orquestación de estados y validación integrada
+│   ├── referencia.py           # Validación cruzada contra Skyfield
+│   └── widgets.py              # Contenedores de control e interactividad
+└── ui/
+    ├── landing.py              # Interfaz de bienvenida y contexto
+    ├── sidebar.py              # Configuración de instrumentos y coordenadas
+    ├── components.py           # Paneles de monitoreo y componentes de feedback
+    └── styles.py               # Estilos e inyección de audio para alarmas
 ```
 
 ---
 
-## 🛠️ Cómo iniciar el proyecto en Windows
+## Requisitos e instalación
 
-### 1. Clonar el repositorio
-```powershell
-git clone https://github.com/GenesisRamiirez/AstroloG.git
+El proyecto requiere Python 3.11+.
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/GenesisRamiirez/AstroloG
 cd AstroloG
-```
 
-### 2. Sincronizar el entorno y dependencias
-Crea el entorno virtual `.venv` e instala automáticamente todas las dependencias (incluyendo herramientas de desarrollo como `basedpyright`, `ruff`, `pytest` y `skyfield`):
-
-```powershell
-uv sync
-```
-
-> `uv` descargará e instalará automáticamente la versión de Python requerida si no está en tu equipo.
-
----
-
-## 🧩 Visual Studio Code: Ejecución desde la GUI y Tasks
-
-El repositorio incluye la carpeta `.vscode/` preconfigurada para que **todo funcione visualmente desde la interfaz gráfica sin configurar nada adicional**:
-
-### 1. Ejecución directa desde la GUI (Out of the box)
-- **Botón "Play" (▶) en cualquier archivo:** En la esquina superior derecha de cualquier script `.py`, haz clic en el botón de reproducción ▶ (*Run Python File*). Al tener configurado `python.defaultInterpreterPath`, VS Code ejecutará automáticamente el script usando el Python del entorno `.venv` de `uv`.
-- **Explorador de pruebas (Test Explorer):** En la barra lateral izquierda, haz clic en el icono del **matraz de laboratorio** (**Testing**). Detectará automáticamente todas las pruebas de `pytest`. Puedes ejecutar o depurar cada test individualmente con los botones de Play o Debug junto al nombre del test.
-- **Depurador visual (F5):** Abre cualquier script, pon un punto de interrupción (clic al lado del número de línea para marcar un punto rojo) y presiona **`F5`** (o ve al panel lateral de *Run and Debug*). Podrás avanzar paso a paso (`F10`/`F11`) e inspeccionar variables.
-
-### 2. Tareas de VS Code (`.vscode/tasks.json`)
-También se configuraron tareas integradas en VS Code para quienes prefieran atajos de teclado:
-- Presiona **`Ctrl + Shift + P`** $\rightarrow$ **`Tasks: Run Task`** (o presiona **`Ctrl + Shift + B`** para la tarea de compilación/verificación).
-- Tareas disponibles:
-  - `Python: Run current file`
-  - `Pytest: Run all tests`
-  - `Typecheck: Basedpyright`
-  - `Ruff: Check and Fix`
-  - `Ruff: Format code`
-  - `uv: Sync dependencies`
-
-### 3. Extensiones recomendadas
-Al abrir el proyecto, VS Code sugerirá instalar:
-- **Basedpyright** (`detachhead.basedpyright`)
-- **Ruff** (`charliermarsh.ruff`)
-- **Python Debugger** (`ms-python.debugpy`)
-- **Python** (`ms-python.python`)
-
----
-
-## ⚡ Zed Editor: Tareas y Ejecución (`.zed/tasks.json`)
-
-El repositorio incluye soporte nativo y tareas para **Zed Editor**:
-
-### 1. Ejecutar tareas en Zed
-Presiona **`Ctrl + Alt + T`** (o abre la paleta de comandos con `Ctrl + Shift + P` y escribe **`task: spawn`**):
-Aparecerá el menú de tareas configuradas en `.zed/tasks.json`:
-
-- **`Python: Run current file`**: Ejecuta el archivo actualmente abierto en el editor usando `uv run python $ZED_FILE`.
-- **`Pytest: Run all tests`**: Corre la suite de pruebas unitarias (`uv run pytest`).
-- **`Typecheck: Basedpyright`**: Corre la verificación de tipos con Basedpyright.
-- **`Ruff: Check and Fix`**: Revisa y corrige automáticamente errores de estilo con Ruff.
-- **`Ruff: Format code`**: Formatea el código del proyecto.
-- **`uv: Sync dependencies`**: Sincroniza el entorno `.venv`.
-- **`AstroloG: Run demo script`**: Ejecuta directamente el script de demostración `scripts/prueba_astro.py`.
-
-### 2. Detección automática de dependencias en Zed
-Gracias a los archivos `.zed/settings.json` y `pyrightconfig.json`:
-- Basedpyright detecta automáticamente las dependencias instaladas en `.venv`.
-- Si necesitas verificar el intérprete, en la barra inferior derecha de Zed haz clic sobre la versión de Python y selecciona el binario de `.venv` (`.venv/Scripts/python.exe`).
-
----
-
-## 💻 Comandos frecuentes desde la terminal
-
-Puedes ejecutar comandos directamente dentro del entorno sin activarlo manualmente gracias a `uv run`:
-
-### Correr pruebas unitarias:
-```powershell
-uv run pytest
-```
-
-### Ejecutar verificación de tipos con Basedpyright:
-```powershell
-uv run basedpyright
-```
-
-### Ejecutar linter y formateo con Ruff:
-```powershell
-uv run ruff check --fix    # Inspeccionar y corregir errores
-uv run ruff format         # Formatear archivos
-```
-
-### Ejecutar scripts del proyecto:
-```powershell
-uv run python scripts/prueba_astro.py
-uv run python scripts/prueba_models.py
-uv run python scripts/prueba_trajectory.py
-uv run python scripts/informe_validacion.py
+# Crear entorno virtual e instalar dependencias
+python -m venv .venv
+source .venv/bin/activate        # Linux / macOS
+# .venv\Scripts\activate         # Windows
+pip install -r requirements.txt
+pip install -e .
 ```
 
 ---
 
-## 🔌 (Opcional) Activar el entorno virtual manualmente en Windows
+## Ejecución
 
-### En PowerShell:
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
+Para iniciar el simulador interactivo:
 
-> Si PowerShell bloquea la ejecución del script por políticas de seguridad, ejecuta antes:
-> ```powershell
-> Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-> .\.venv\Scripts\Activate.ps1
-> ```
-
-### En CMD (Símbolo del sistema):
-```cmd
-.\.venv\Scripts\activate.bat
-```
-
-Para salir del entorno:
-```powershell
-deactivate
+```bash
+streamlit run app.py
 ```
 
 ---
 
-## 📋 Resumen de comandos de `uv`
+## Validación astronómica
 
-| Acción | Comando |
-| :--- | :--- |
-| **Instalar / Sincronizar todo el proyecto** | `uv sync` |
-| **Agregar una nueva librería** | `uv add <paquete>` |
-| **Agregar dependencia de desarrollo** | `uv add --dev <paquete>` |
-| **Eliminar una librería** | `uv remove <paquete>` |
-| **Actualizar dependencias y lockfile** | `uv lock --upgrade` seguido de `uv sync` |
-| **Ejecutar cualquier comando en el entorno** | `uv run <comando>` |
+El simulador valida sus cálculos de posición y cinemática contra el motor efemérico de `skyfield` y catálogos estelares abiertos (Gaia DR3 vía Astroquery/VizieR), contrastando la consistencia de coordenadas frente a estándares observacionales como Stellarium.
+
+Los scripts de prueba y validación se ejecutan con:
+
+```bash
+pytest
+```
+
+---
+
+## Licencia
+
+Distribuido bajo licencia libre para fines académicos, de investigación y formación astronómica.
