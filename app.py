@@ -40,7 +40,7 @@ def obtener_estrellas_df(
     dt_utc_iso: str,
     mag_limite: float,
 ) -> pd.DataFrame:
-    """Llama a catalog.py, convierte Table -> DataFrame y filtra por magnitud."""
+    """Llama a catalog.py, convierte Table -> DataFrame y adapta nombres para plots.py."""
     tabla = consultar_estrellas(
         ra=ra_deg,
         dec=dec_deg,
@@ -55,6 +55,19 @@ def obtener_estrellas_df(
     df = tabla.to_pandas()
     if "Gmag" in df.columns:
         df = df[df["Gmag"] <= mag_limite].copy()
+
+    # CORRECCIÓN 1: Traducimos los nombres de columnas de catalog.py a lo que pide plots.py
+    df["ra"] = df["RA_observacion"] if "RA_observacion" in df.columns else df["RA_ICRS"]
+    df["dec"] = df["Dec_observacion"] if "Dec_observacion" in df.columns else df["DE_ICRS"]
+
+    if "Gmag" in df.columns:
+        df["mag"] = df["Gmag"]
+        df["gmag"] = df["Gmag"]
+    if "BP-RP" in df.columns:
+        df["bp_rp"] = df["BP-RP"]
+    if "Source" in df.columns:
+        df["source_id"] = df["Source"].astype(str)
+
     return df
 
 
@@ -62,20 +75,19 @@ def correr_todo(entradas: dict):
     """Conecta engine.py + catalog.py y prepara los datos para la UI."""
     pos_previa = st.session_state.get("posicion_telescopio", (0.0, 90.0))
 
-    # Cálculos astronómicos, límites y trayectoria (engine.py)
+    # 1. Cálculos astronómicos, límites y trayectoria (engine.py)
     res = simular_backend(entradas=entradas, posicion_actual=pos_previa)
     res["estado_cielo"] = _clasificar_cielo(res["sol_altitud_deg"])
 
-    # Si no está bloqueado, guardamos la nueva posición como punto de partida del próximo giro
     if not res["bloqueado"]:
         st.session_state.posicion_telescopio = (res["azimut_deg"], res["altitud_deg"])
 
-    # 2. Consulta al catálogo Gaia DR3 (catalog.py) con manejo de errores
+    # 2. Consulta al catálogo Gaia DR3 (catalog.py)
     try:
         df_estrellas = obtener_estrellas_df(
             ra_deg=res["ra_deg"],
             dec_deg=res["dec_deg"],
-            radio_arcmin=entradas["radio_campo"] * 0.60,
+            radio_arcmin=entradas["radio_campo"] * 60.0,  # CORRECCIÓN 2: grados -> minutos de arco
             dt_utc_iso=entradas["dt_utc"].isoformat(),
             mag_limite=entradas["mag_limite"],
         )
@@ -89,7 +101,6 @@ def correr_todo(entradas: dict):
     st.session_state.df_estrellas = df_estrellas
     st.session_state.fuente_datos = fuente
     st.session_state.sitio_actual = entradas["sitio"]
-
 
 
 calcular, entradas = render_sidebar()
