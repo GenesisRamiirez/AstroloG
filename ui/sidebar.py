@@ -49,7 +49,7 @@ def render_sidebar():
         dec_texto = st.text_input("Declinación", value="-05° 23' 28\"")
 
         c_radio, c_mag = st.columns(2)
-        radio_campo = c_radio.number_input("Radio del campo (°)", 0.1, 5.0, value=1.5, step=0.1)
+        radio_campo = c_radio.number_input("Radio del campo (°)", 0.1, 5.0, value=0.5, step=0.1)
         mag_limite = c_mag.number_input("Magnitud límite", 1.0, 20.0, value=9.0, step=0.5)
 
         calcular = st.button("Calcular", type="primary", use_container_width=True)

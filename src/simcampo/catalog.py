@@ -41,6 +41,7 @@ def consultar_estrellas(
     radio_arcmin: float,
     fecha_observacion: Time,
     max_estrellas: int = 50,
+    mag_limite: float = 12.0,
 ) -> Table:
     """
     Consulta Gaia DR3 mediante VizieR Harvard.
@@ -81,9 +82,10 @@ def consultar_estrellas(
 
     vizier = Vizier(
         vizier_server="vizier.cfa.harvard.edu",
-        columns=["**"],
-        row_limit=-1,
-        timeout=120,
+        columns=["Source", "RA_ICRS", "DE_ICRS", "Gmag", "BP-RP", "pmRA", "pmDE", "Plx", "RV"],
+        column_filters={"Gmag": f"<={mag_limite}"},
+        row_limit=300,
+        timeout=15,
     )
 
     datos = vizier.query_region(
@@ -92,54 +94,16 @@ def consultar_estrellas(
         catalog="I/355/gaiadr3",
     )
 
-    clasificaciones = vizier.query_region(
-        centro,
-        radius=radio_arcmin * u.arcmin,
-        catalog="I/355/paramp",
-    )
-
-    if len(datos) == 0 or len(clasificaciones) == 0:
+    if len(datos) == 0:
         return Table()
 
     estrellas = datos[0]
-    clases = clasificaciones[0]
-
-    probabilidades = {}
-
-    for fila in clases:
-        valores = [
-            fila["Pstar"],
-            fila["Pbin"],
-            fila["PWD"],
-        ]
-
-        if not all(_numero_valido(v) for v in valores):
-            continue
-
-        probabilidades[int(fila["Source"])] = cumple_clasificacion(
-            float(valores[0]), float(valores[1]), float(valores[2])
-        )
-
     indices = []
 
     for i, fila in enumerate(estrellas):
-        source = int(fila["Source"])
-
-        if probabilidades.get(source, 0.0) <= 0.5:
-            continue
-
-        campos = (
-            "RA_ICRS",
-            "DE_ICRS",
-            "Gmag",
-            "pmRA",
-            "pmDE",
-        )
-
-        if not all(_numero_valido(fila[c]) for c in campos):
-            continue
-
-        indices.append(i)
+        campos = ("RA_ICRS", "DE_ICRS", "Gmag", "pmRA", "pmDE")
+        if all(_numero_valido(fila[c]) for c in campos):
+            indices.append(i)            
 
     resultado = estrellas[indices]
     resultado.sort("Gmag")
