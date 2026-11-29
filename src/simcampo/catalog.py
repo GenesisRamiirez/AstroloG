@@ -85,7 +85,7 @@ def consultar_estrellas(
         columns=["Source", "RA_ICRS", "DE_ICRS", "Gmag", "BP-RP", "pmRA", "pmDE", "Plx", "RV"],
         column_filters={"Gmag": f"<={mag_limite}"},
         row_limit=300,
-        timeout=15,
+        timeout=60,
     )
 
     datos = vizier.query_region(
